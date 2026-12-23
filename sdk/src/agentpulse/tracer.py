@@ -233,13 +233,20 @@ class Tracer:
         self._steps: List[StepRecord] = []
         self._tool_calls: List[ToolRecord] = []
         self._completed = False
+        self._started_at: datetime = _utc_now()
+        self._status: str = "completed"
+        self._error_message: Optional[str] = None
 
     def __enter__(self):
         """Enter the context manager - return self for use with 'as t'."""
+        self._started_at = _utc_now()
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        """Exit the context manager - submit the trace."""
+        """Exit the context manager - record failure if raised and submit the trace."""
+        if exc_type is not None:
+            self._status = "failed"
+            self._error_message = str(exc_val)
         self.close()
         # Return None to propagate any exception
         return None
@@ -289,10 +296,10 @@ class Tracer:
         """
         steps_payload = []
         for s in self._steps:
-            duration = None
-            if s.started_at and s.completed_at:
+            duration = s.duration_ms
+            if duration is None and s.started_at and s.completed_at:
                 delta = s.completed_at - s.started_at
-                duration = delta.total_seconds() * 1000.0
+                duration = round(delta.total_seconds() * 1000.0, 2)
             steps_payload.append({
                 "step_name": s.name,
                 "step_type": s.step_type,
@@ -307,10 +314,10 @@ class Tracer:
 
         tool_calls_payload = []
         for tc in self._tool_calls:
-            duration = None
-            if tc.started_at and tc.completed_at:
+            duration = tc.duration_ms
+            if duration is None and tc.started_at and tc.completed_at:
                 delta = tc.completed_at - tc.started_at
-                duration = delta.total_seconds() * 1000.0
+                duration = round(delta.total_seconds() * 1000.0, 2)
             tool_calls_payload.append({
                 "tool_name": tc.tool_name,
                 "input_data": tc.input_data,
@@ -322,14 +329,24 @@ class Tracer:
                 "error_message": tc.error_message,
             })
 
+        completed_at = _utc_now()
+        trace_status = self._status
+        trace_error = self._error_message
+        if trace_status != "failed":
+            failed_step = next((s for s in self._steps if (s.status or "").lower() == "failed"), None)
+            if failed_step is not None:
+                trace_status = "failed"
+                trace_error = trace_error or failed_step.error_message
+
+        total_duration_ms = round((completed_at - self._started_at).total_seconds() * 1000.0, 2)
         payload: Dict[str, Any] = {
             "trace_id": self.trace_id,
             "agent_name": self.agent_name,
-            "status": "completed",
-            "started_at": _utc_now().isoformat(),
-            "completed_at": _utc_now().isoformat(),
-            "duration_ms": None,
-            "error_message": None,
+            "status": trace_status,
+            "started_at": self._started_at.isoformat(),
+            "completed_at": completed_at.isoformat(),
+            "duration_ms": total_duration_ms,
+            "error_message": trace_error,
             "steps": steps_payload,
             "tool_calls": tool_calls_payload,
         }

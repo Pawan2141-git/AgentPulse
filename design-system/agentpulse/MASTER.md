@@ -80,7 +80,7 @@
 /* Primary Button */
 .btn-primary {
   background: #22C55E;
-  color: white;
+  color: #0F172A;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
@@ -93,16 +93,27 @@
   transform: translateY(-1px);
 }
 
-/* Secondary Button */
+/* Secondary Button (dark surfaces by default) */
 .btn-secondary {
   background: transparent;
-  color: #1E293B;
-  border: 2px solid #1E293B;
+  color: #F8FAFC;
+  border: 2px solid #94A3B8;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
   transition: all 200ms ease;
   cursor: pointer;
+}
+
+/* Override for light modal surfaces (keep dark-surface style inside .card) */
+.modal .btn-secondary {
+  color: #0F172A;
+  border-color: #475569;
+}
+
+.modal .card .btn-secondary {
+  color: #F8FAFC;
+  border-color: #94A3B8;
 }
 ```
 

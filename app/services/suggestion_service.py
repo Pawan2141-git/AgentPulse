@@ -93,16 +93,50 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
             }
         )
 
-    # 2. Tooling: Failed or slow tool calls
+    # 2. Tooling & step bottlenecks: Failed or slow tool calls / steps
     failed_tools: dict[str, int] = {}
     slow_tools: dict[str, list[float]] = {}
+    slow_steps: dict[str, list[float]] = {}
+    error_patterns: dict[str, int] = {}
     for ex in executions:
+        if ex.error_message:
+            low_err = ex.error_message.lower()
+            if any(k in low_err for k in ("timeout", "504", "timed out")):
+                error_patterns["Timeout / 504"] = error_patterns.get("Timeout / 504", 0) + 1
+            elif any(k in low_err for k in ("429", "rate limit", "quota")):
+                error_patterns["Rate Limit / 429"] = error_patterns.get("Rate Limit / 429", 0) + 1
+            elif any(k in low_err for k in ("401", "403", "unauthorized", "api key")):
+                error_patterns["Auth / API Key"] = error_patterns.get("Auth / API Key", 0) + 1
+        for st_rec in ex.steps:
+            if st_rec.duration_ms is not None and st_rec.duration_ms > 2000:
+                slow_steps.setdefault(st_rec.step_name, []).append(float(st_rec.duration_ms))
         for tc in ex.tool_calls:
             st = (tc.status or "").lower()
             if st in ("error", "failed") or tc.error_message:
                 failed_tools[tc.tool_name] = failed_tools.get(tc.tool_name, 0) + 1
             if tc.duration_ms is not None and tc.duration_ms > 2000:
                 slow_tools.setdefault(tc.tool_name, []).append(float(tc.duration_ms))
+
+    if error_patterns:
+        pattern_name, pattern_count = max(error_patterns.items(), key=lambda kv: kv[1])
+        action_map = {
+            "Timeout / 504": "Downstream timeout badhayein, caching add karein, ya circuit-breaker fallback use karein.",
+            "Rate Limit / 429": "Exponential backoff with jitter lagayein aur burst calls throttle karein.",
+            "Auth / API Key": "Settings me API key validity/rotation check karein aur startup health-check add karein.",
+        }
+        suggestions.append(
+            {
+                "id": f"error-pattern-{pattern_name.lower().replace(' ', '-').replace('/', '')}",
+                "severity": "critical",
+                "category": "reliability",
+                "title": f"Recurring error pattern: {pattern_name}",
+                "description": f"Detected {pattern_count} trace(s) failing with '{pattern_name}' signatures.",
+                "action": action_map[pattern_name],
+                "impact": "Eliminates repeated failure class",
+                "agent_name": None,
+                "metric_value": f"{pattern_count} hits",
+            }
+        )
 
     if failed_tools:
         tool_name, fail_count = max(failed_tools.items(), key=lambda kv: kv[1])
@@ -135,6 +169,23 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "impact": f"Save ~{round(tool_avg * 0.4)} ms per run",
                 "agent_name": None,
                 "metric_value": f"{round(tool_avg)} ms avg",
+            }
+        )
+
+    if slow_steps:
+        step_name, step_durs = max(slow_steps.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))
+        step_avg = sum(step_durs) / len(step_durs)
+        suggestions.append(
+            {
+                "id": f"step-slow-{step_name}",
+                "severity": "tip",
+                "category": "performance",
+                "title": f"Optimize slow step '{step_name}'",
+                "description": f"Step '{step_name}' averages {round(step_avg)} ms across recent runs.",
+                "action": "Prompt context trim karein, intermediate output chhota rakhein, ya lighter model route karein.",
+                "impact": f"Save ~{round(step_avg * 0.3)} ms per run",
+                "agent_name": None,
+                "metric_value": f"{round(step_avg)} ms avg",
             }
         )
 
