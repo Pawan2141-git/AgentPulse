@@ -14,7 +14,13 @@ from app.schemas.trace import (
     TraceCreate,
     TraceDetailResponse,
     TraceStatsResponse,
+    TraceSuggestionsResponse,
     TraceSummaryResponse,
+    WorkspaceSuggestionsResponse,
+)
+from app.services.suggestion_service import (
+    generate_trace_suggestions,
+    generate_workspace_suggestions,
 )
 from app.services.trace_service import (
     TraceAlreadyExistsError,
@@ -132,6 +138,25 @@ async def get_stats(
 
 
 @router.get(
+    "/suggestions",
+    response_model=WorkspaceSuggestionsResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Get actionable client suggestions across traces",
+    description="Analyze the signed-in user's traces and return health score plus improvement tips.",
+)
+async def get_suggestions(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User | None, Depends(get_optional_current_user)] = None,
+) -> WorkspaceSuggestionsResponse:
+    """Return automated client optimization suggestions for the current user."""
+    result = generate_workspace_suggestions(
+        db=db,
+        user_id=current_user.id if current_user else None,
+    )
+    return WorkspaceSuggestionsResponse.model_validate(result)
+
+
+@router.get(
     "/{trace_id}",
     response_model=TraceDetailResponse,
     status_code=status.HTTP_200_OK,
@@ -163,6 +188,36 @@ async def get_trace(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         ) from exc
+
+
+@router.post(
+    "/{trace_id}/suggestions",
+    response_model=TraceSuggestionsResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Generate diagnostic suggestions for a specific trace",
+    description="Return rule-based recommendations and optional local AI review for a single trace.",
+)
+async def get_trace_ai_suggestions(
+    trace_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User | None, Depends(get_optional_current_user)] = None,
+    use_ai: bool = Query(default=True, description="Include optional OmniRoute AI summary"),
+) -> TraceSuggestionsResponse:
+    """Return targeted suggestions and optional AI review for one trace."""
+    try:
+        trace = get_trace_by_id(
+            db=db,
+            trace_id=trace_id,
+            user_id=current_user.id if current_user else None,
+        )
+    except TraceNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+    result = await generate_trace_suggestions(trace=trace, use_ai=use_ai)
+    return TraceSuggestionsResponse.model_validate(result)
 
 
 @router.delete(

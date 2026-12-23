@@ -9,13 +9,15 @@ import {
   ArrowRight,
   AlertTriangle,
 } from 'lucide-react'
-import { useTraces, useTraceStats, formatDuration, formatRelativeTime } from '../hooks/useApi'
+import { useTraces, useTraceStats, useSuggestions, formatDuration, formatRelativeTime } from '../hooks/useApi'
 import { StatusPill } from '../components/StatusPill'
 import { VolumeBarChart, StatusDonutChart, LatencyAreaChart } from '../components/Charts'
+import { ClientSuggestionsCard } from '../components/ClientSuggestionsCard'
 
 export const OverviewPage = () => {
   const { stats, isLoading: statsLoading, error: statsError, mutate: mutateStats } = useTraceStats()
   const { traces, isLoading: tracesLoading, error: tracesError, mutate: mutateTraces } = useTraces(1, 8)
+  const { suggestionsData } = useSuggestions()
 
   const isLoading = (statsLoading && !stats) || (tracesLoading && traces.length === 0)
   const error = statsError || tracesError
@@ -81,18 +83,18 @@ export const OverviewPage = () => {
       value: totalTraces.toLocaleString(),
       sub: `${stats?.unique_agents ?? 0} active agent${(stats?.unique_agents ?? 0) === 1 ? '' : 's'}`,
       icon: Activity,
-      color: '#22d3ee',
-      tint: 'rgba(34, 211, 238, 0.14)',
-      accentBar: 'linear-gradient(90deg, #06b6d4, #3b82f6)',
+      color: '#22c55e',
+      tint: 'rgba(34, 197, 94, 0.14)',
+      accentBar: 'linear-gradient(90deg, #22c55e, #16a34a)',
     },
     {
       label: 'Success Rate',
       value: `${successRate}%`,
       sub: `${completedCount} completed runs`,
       icon: CheckCircle2,
-      color: '#10b981',
-      tint: 'rgba(16, 185, 129, 0.14)',
-      accentBar: 'linear-gradient(90deg, #10b981, #14b8a6)',
+      color: '#22c55e',
+      tint: 'rgba(34, 197, 94, 0.14)',
+      accentBar: 'linear-gradient(90deg, #22c55e, #15803d)',
     },
     {
       label: 'Failed Runs',
@@ -305,6 +307,15 @@ export const OverviewPage = () => {
           </table>
         </div>
       </div>
+
+      {/* Client Suggestions & Health Insights */}
+      {suggestionsData && (
+        <ClientSuggestionsCard
+          healthScore={suggestionsData.health_score}
+          totalAnalyzed={suggestionsData.total_analyzed}
+          suggestions={suggestionsData.suggestions}
+        />
+      )}
     </div>
   )
 }

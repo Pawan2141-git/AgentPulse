@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Copy, Check, Trash2, AlertTriangle, Layers, Wrench } from 'lucide-react'
+import { ArrowLeft, Copy, Check, Trash2, AlertTriangle, Layers, Wrench, Sparkles } from 'lucide-react'
 import { mutate as globalMutate } from 'swr'
-import { useTrace, useHealth, deleteTraceRequest, formatDuration } from '../hooks/useApi'
+import { useTrace, useHealth, deleteTraceRequest, fetchTraceSuggestions, type TraceSuggestions, formatDuration } from '../hooks/useApi'
 import { BackendStatusBadge } from '../components/BackendStatusBadge'
 import { StatusPill } from '../components/StatusPill'
+import { ClientSuggestionsCard } from '../components/ClientSuggestionsCard'
 
 const JsonBlock = ({ label, data }: { label: string; data: unknown }) => {
   const [copied, setCopied] = useState(false)
@@ -56,6 +57,23 @@ export const TraceDetailsPage = () => {
   const { trace, isLoading, error, mutate } = useTrace(traceId)
   const { health, isConnected, isLoading: healthLoading } = useHealth()
   const [deleting, setDeleting] = useState(false)
+  const [aiSuggestions, setAiSuggestions] = useState<TraceSuggestions | null>(null)
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false)
+  const [suggestionsError, setSuggestionsError] = useState<string | null>(null)
+
+  const handleGetSuggestions = async () => {
+    if (!traceId) return
+    setLoadingSuggestions(true)
+    setSuggestionsError(null)
+    try {
+      const res = await fetchTraceSuggestions(traceId, true)
+      setAiSuggestions(res)
+    } catch (err) {
+      setSuggestionsError(err instanceof Error ? err.message : 'Unable to generate suggestions')
+    } finally {
+      setLoadingSuggestions(false)
+    }
+  }
 
   const handleDelete = async () => {
     if (!traceId) return
@@ -146,6 +164,15 @@ export const TraceDetailsPage = () => {
           <BackendStatusBadge isConnected={isConnected} isLoading={healthLoading} database={health?.database} />
           <button
             type="button"
+            onClick={() => void handleGetSuggestions()}
+            disabled={loadingSuggestions}
+            className="ap-btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${loadingSuggestions ? 'animate-spin' : ''}`} />
+            {loadingSuggestions ? 'Analyzing…' : 'AI Suggestions'}
+          </button>
+          <button
+            type="button"
             onClick={() => void handleDelete()}
             disabled={deleting}
             className="ap-btn-ghost px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
@@ -156,6 +183,30 @@ export const TraceDetailsPage = () => {
           </button>
         </div>
       </div>
+
+      {suggestionsError && (
+        <div
+          className="rounded-xl p-3 text-xs border"
+          style={{
+            background: 'rgba(244,63,94,0.1)',
+            borderColor: 'rgba(244,63,94,0.3)',
+            color: 'var(--danger)',
+          }}
+        >
+          {suggestionsError}
+        </div>
+      )}
+
+      {aiSuggestions && (
+        <ClientSuggestionsCard
+          title="Trace Fix Suggestions"
+          subtitle="Diagnostics & AI review tailored to this execution"
+          healthScore={aiSuggestions.health_score}
+          suggestions={aiSuggestions.suggestions}
+          aiSummary={aiSuggestions.ai_summary}
+          aiSource={aiSuggestions.source}
+        />
+      )}
 
       {/* Summary + Payloads */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -234,7 +285,7 @@ export const TraceDetailsPage = () => {
                         background:
                           step.status === 'failed'
                             ? '#f43f5e'
-                            : 'linear-gradient(90deg, #06b6d4 0%, #818cf8 100%)',
+                            : 'linear-gradient(90deg, #22c55e 0%, #38bdf8 100%)',
                       }}
                     />
                   </div>

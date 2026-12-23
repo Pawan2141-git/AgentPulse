@@ -135,6 +135,7 @@ export const App = () => {
             path="/settings"
             element={<SettingsPage user={user} onUserUpdated={handleUserUpdated} />}
           />
+          <Route path="*" element={<OverviewPage />} />
         </Routes>
       </DashboardLayout>
     </BrowserRouter>

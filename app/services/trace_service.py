@@ -32,7 +32,7 @@ class TraceNotFoundError(Exception):
     pass
 
 
-def create_trace(db: Session, payload: TraceCreate, user_id: str | None = None) -> AgentExecution:
+def create_trace(db: Session, payload: TraceCreate, user_id: int | None = None) -> AgentExecution:
     """
     Create a new agent execution trace, optionally with steps and tool calls.
 
@@ -114,7 +114,7 @@ def list_traces(
     page_size: int = 20,
     agent_name: str | None = None,
     status: str | None = None,
-    user_id: str | None = None,
+    user_id: int | None = None,
 ) -> dict[str, Any]:
     """
     List agent execution traces with pagination and optional filtering.
@@ -165,7 +165,7 @@ def list_traces(
     }
 
 
-def get_trace_by_id(db: Session, trace_id: str, user_id: str | None = None) -> AgentExecution:
+def get_trace_by_id(db: Session, trace_id: str, user_id: int | None = None) -> AgentExecution:
     """
     Retrieve a specific trace with its execution steps and tool calls loaded.
 
@@ -196,7 +196,7 @@ def get_trace_by_id(db: Session, trace_id: str, user_id: str | None = None) -> A
     return trace
 
 
-def delete_trace_by_id(db: Session, trace_id: str, user_id: str | None = None) -> None:
+def delete_trace_by_id(db: Session, trace_id: str, user_id: int | None = None) -> None:
     """Delete a trace and its cascaded steps and tool calls."""
     stmt = select(AgentExecution).where(AgentExecution.trace_id == trace_id)
     if user_id is not None:
@@ -208,7 +208,7 @@ def delete_trace_by_id(db: Session, trace_id: str, user_id: str | None = None) -
     db.commit()
 
 
-def get_trace_stats(db: Session, user_id: str | None = None) -> dict[str, Any]:
+def get_trace_stats(db: Session, user_id: int | None = None) -> dict[str, Any]:
     """Compute global observability metrics across stored traces (scoped to user if provided)."""
     exec_stmt = select(AgentExecution).order_by(AgentExecution.started_at.asc())
     step_stmt = select(func.count(ExecutionStep.id))
@@ -341,7 +341,7 @@ def get_trace_stats(db: Session, user_id: str | None = None) -> dict[str, Any]:
 async def run_agent_and_trace(
     db: Session,
     payload: AgentRunRequest,
-    user_id: str | None = None,
+    user_id: int | None = None,
 ) -> AgentExecution:
     """Execute a real multi-step agent turn via local AI gateway and persist the trace."""
     started_at = utc_now()

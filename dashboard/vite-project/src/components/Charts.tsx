@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { type TraceTimelinePoint, type AgentStatsItem, formatDuration } from '../hooks/useApi'
 
 const AGENT_GRADIENTS = [
-  { bar: 'linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%)', glow: 'rgba(6, 182, 212, 0.35)', pill: 'rgba(6, 182, 212, 0.14)', text: '#22d3ee' },
+  { bar: 'linear-gradient(90deg, #16a34a 0%, #3b82f6 100%)', glow: 'rgba(6, 182, 212, 0.35)', pill: 'rgba(6, 182, 212, 0.14)', text: '#22c55e' },
   { bar: 'linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%)', glow: 'rgba(139, 92, 246, 0.35)', pill: 'rgba(139, 92, 246, 0.14)', text: '#a78bfa' },
   { bar: 'linear-gradient(90deg, #10b981 0%, #14b8a6 100%)', glow: 'rgba(16, 185, 129, 0.35)', pill: 'rgba(16, 185, 129, 0.14)', text: '#34d399' },
   { bar: 'linear-gradient(90deg, #f59e0b 0%, #f97316 100%)', glow: 'rgba(245, 158, 11, 0.35)', pill: 'rgba(245, 158, 11, 0.14)', text: '#fbbf24' },
@@ -25,8 +25,8 @@ export const VolumeBarChart = ({ data }: { data: TraceTimelinePoint[] }) => {
                 height: `${h}%`,
                 background:
                   i % 2 === 0
-                    ? 'linear-gradient(180deg, #22d3ee 0%, #6366f1 100%)'
-                    : 'linear-gradient(180deg, #10b981 0%, #06b6d4 100%)',
+                    ? 'linear-gradient(180deg, #22c55e 0%, #0ea5e9 100%)'
+                    : 'linear-gradient(180deg, #10b981 0%, #16a34a 100%)',
               }}
             />
           ))}
@@ -91,7 +91,7 @@ export const VolumeBarChart = ({ data }: { data: TraceTimelinePoint[] }) => {
                     {point.bucket}
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span style={{ color: '#22d3ee' }}>{point.total} total</span>
+                    <span style={{ color: '#22c55e' }}>{point.total} total</span>
                     <span style={{ color: '#10b981' }}>{point.completed} ok</span>
                     {point.failed > 0 && <span style={{ color: '#fb7185' }}>{point.failed} err</span>}
                   </div>
@@ -104,7 +104,7 @@ export const VolumeBarChart = ({ data }: { data: TraceTimelinePoint[] }) => {
                   height: `${pct}%`,
                   animationDelay: `${idx * 45}ms`,
                   transform: isActive ? 'scaleY(1.05)' : undefined,
-                  background: 'linear-gradient(180deg, #818cf8 0%, #6366f1 100%)',
+                  background: 'linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%)',
                   boxShadow: isActive ? '0 0 22px rgba(34, 211, 238, 0.4)' : '0 4px 12px -6px rgba(6, 182, 212, 0.3)',
                 }}
               >
@@ -112,7 +112,7 @@ export const VolumeBarChart = ({ data }: { data: TraceTimelinePoint[] }) => {
                   <div
                     style={{
                       height: `${compPct}%`,
-                      background: 'linear-gradient(180deg, #22d3ee 0%, #10b981 100%)',
+                      background: 'linear-gradient(180deg, #22c55e 0%, #10b981 100%)',
                     }}
                   />
                 )}
@@ -136,7 +136,7 @@ export const VolumeBarChart = ({ data }: { data: TraceTimelinePoint[] }) => {
       >
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ background: 'linear-gradient(135deg, #22d3ee, #10b981)' }} />
+            <span className="w-2 h-2 rounded-full" style={{ background: 'linear-gradient(135deg, #22c55e, #10b981)' }} />
             Completed
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -168,9 +168,9 @@ export const StatusDonutChart = ({
   const circumference = 2 * Math.PI * radius
 
   const items = [
-    { label: 'Completed', value: completed, color: '#10b981', gradId: 'apDonutComp', start: '#34d399', end: '#06b6d4' },
+    { label: 'Completed', value: completed, color: '#10b981', gradId: 'apDonutComp', start: '#34d399', end: '#16a34a' },
     { label: 'Failed', value: failed, color: '#fb7185', gradId: 'apDonutFail', start: '#fb7185', end: '#e11d48' },
-    { label: 'Running', value: running, color: '#22d3ee', gradId: 'apDonutRun', start: '#38bdf8', end: '#6366f1' },
+    { label: 'Running', value: running, color: '#22c55e', gradId: 'apDonutRun', start: '#38bdf8', end: '#0ea5e9' },
     { label: 'Pending', value: pending, color: '#fbbf24', gradId: 'apDonutPend', start: '#fbbf24', end: '#f97316' },
   ]
 
@@ -291,8 +291,8 @@ export const LatencyAreaChart = ({ data }: { data: TraceTimelinePoint[] }) => {
           <svg viewBox="0 0 320 120" className="w-full h-32 opacity-30">
             <defs>
               <linearGradient id="apGhostLat" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#22d3ee" />
-                <stop offset="50%" stopColor="#818cf8" />
+                <stop offset="0%" stopColor="#22c55e" />
+                <stop offset="50%" stopColor="#38bdf8" />
                 <stop offset="100%" stopColor="#ec4899" />
               </linearGradient>
             </defs>
@@ -361,20 +361,20 @@ export const LatencyAreaChart = ({ data }: { data: TraceTimelinePoint[] }) => {
             color: 'var(--text-primary)',
           }}
         >
-          {hoveredPoint.bucket}: <span style={{ color: '#22d3ee' }}>{formatDuration(hoveredPoint.val)}</span>
+          {hoveredPoint.bucket}: <span style={{ color: '#22c55e' }}>{formatDuration(hoveredPoint.val)}</span>
         </div>
       )}
 
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-38 overflow-visible">
         <defs>
           <linearGradient id="apLatencyStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#22d3ee" />
-            <stop offset="50%" stopColor="#818cf8" />
+            <stop offset="0%" stopColor="#22c55e" />
+            <stop offset="50%" stopColor="#38bdf8" />
             <stop offset="100%" stopColor="#ec4899" />
           </linearGradient>
           <linearGradient id="apLatencyFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#818cf8" stopOpacity="0.42" />
-            <stop offset="55%" stopColor="#22d3ee" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.42" />
+            <stop offset="55%" stopColor="#22c55e" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#ec4899" stopOpacity="0.01" />
           </linearGradient>
         </defs>
@@ -412,7 +412,7 @@ export const LatencyAreaChart = ({ data }: { data: TraceTimelinePoint[] }) => {
               cx={c.x}
               cy={c.y}
               r={active ? 6.5 : 4.5}
-              fill={active ? '#ec4899' : '#22d3ee'}
+              fill={active ? '#ec4899' : '#22c55e'}
               stroke="#0f172a"
               strokeWidth="2"
               onMouseEnter={() => setHoveredIdx(i)}
@@ -428,7 +428,7 @@ export const LatencyAreaChart = ({ data }: { data: TraceTimelinePoint[] }) => {
         style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
       >
         <span>Min: <strong style={{ color: '#34d399' }}>{formatDuration(minV)}</strong></span>
-        <span>Avg: <strong style={{ color: '#818cf8' }}>{formatDuration(avgV)}</strong></span>
+        <span>Avg: <strong style={{ color: '#38bdf8' }}>{formatDuration(avgV)}</strong></span>
         <span>Peak: <strong style={{ color: '#fb7185' }}>{formatDuration(maxV)}</strong></span>
       </div>
     </div>

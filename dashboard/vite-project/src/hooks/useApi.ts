@@ -104,7 +104,7 @@ export class ApiError extends Error {
 }
 
 export interface AuthUser {
-  id: string
+  id: number
   full_name: string
   email: string
   api_key: string
@@ -127,6 +127,32 @@ export interface ForgotPasswordResponse {
 export interface MessageResponse {
   ok: boolean
   message: string
+}
+
+export interface SuggestionItem {
+  id: string
+  severity: 'critical' | 'warning' | 'tip' | 'healthy' | string
+  category: string
+  title: string
+  description: string
+  action: string
+  impact: string
+  agent_name?: string | null
+  metric_value?: string | null
+}
+
+export interface WorkspaceSuggestions {
+  health_score: number
+  total_analyzed: number
+  suggestions: SuggestionItem[]
+}
+
+export interface TraceSuggestions {
+  trace_id: string
+  health_score: number
+  ai_summary?: string | null
+  source: string
+  suggestions: SuggestionItem[]
 }
 
 const API_BASE_KEY = 'agentpulse_api_base'
@@ -469,6 +495,40 @@ export const useHealth = () => {
     error: error instanceof Error ? error : undefined,
     mutate,
   }
+}
+
+export const useSuggestions = () => {
+  const { data, error, isLoading, isValidating, mutate } = useSWR<WorkspaceSuggestions>(
+    '/api/v1/traces/suggestions',
+    fetcher,
+    { refreshInterval: getRefreshInterval(), revalidateOnFocus: true }
+  )
+
+  return {
+    suggestionsData: data ?? null,
+    isLoading,
+    isValidating,
+    error: error instanceof Error ? error : undefined,
+    mutate,
+  }
+}
+
+export const fetchTraceSuggestions = async (
+  traceId: string,
+  useAi = true
+): Promise<TraceSuggestions> => {
+  const res = await fetch(
+    apiUrl(`/api/v1/traces/${encodeURIComponent(traceId)}/suggestions?use_ai=${useAi}`),
+    {
+      method: 'POST',
+      headers: authHeaders(true),
+    }
+  )
+  if (!res.ok) {
+    notifyUnauthorized(res.status)
+    throw new ApiError(await parseErrorDetail(res, 'Failed to generate suggestions'), res.status)
+  }
+  return (await res.json()) as TraceSuggestions
 }
 
 export const formatDuration = (ms?: number | null): string => {

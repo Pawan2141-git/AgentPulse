@@ -11,6 +11,7 @@ import time
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -142,7 +143,11 @@ def register_user(db: Session, full_name: str, email: str, password: str) -> Use
         is_active=True,
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise EmailAlreadyRegisteredError("An account with this email already exists") from exc
     db.refresh(user)
     return user
 
@@ -162,7 +167,11 @@ def get_user_from_token(db: Session, token: str) -> User:
     sub = payload.get("sub")
     if not sub:
         raise InvalidCredentialsError("Invalid token subject")
-    user = db.execute(select(User).where(User.id == int(sub))).scalar_one_or_none()
+    try:
+        user_id = int(sub)
+    except (TypeError, ValueError) as exc:
+        raise InvalidCredentialsError("Invalid token subject") from exc
+    user = db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
     if user is None or not user.is_active:
         raise InvalidCredentialsError("User account not found or disabled")
     return user

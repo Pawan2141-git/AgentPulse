@@ -226,3 +226,35 @@ class AgentRunRequest(BaseModel):
     agent_name: str = Field(..., min_length=1, max_length=128)
     prompt: str = Field(..., min_length=1, max_length=4000)
     model: str = Field(default="unlimited", min_length=1, max_length=128)
+
+
+class SuggestionItem(BaseModel):
+    """Single actionable recommendation surfaced to the client."""
+
+    id: str
+    severity: str
+    category: str
+    title: str
+    description: str
+    action: str
+    impact: str
+    agent_name: str | None = None
+    metric_value: str | None = None
+
+
+class WorkspaceSuggestionsResponse(BaseModel):
+    """Aggregated health score and optimization suggestions across a user's traces."""
+
+    health_score: int
+    total_analyzed: int
+    suggestions: list[SuggestionItem]
+
+
+class TraceSuggestionsResponse(BaseModel):
+    """Suggestions and optional AI review summary for a single trace."""
+
+    trace_id: str
+    health_score: int
+    ai_summary: str | None = None
+    source: str
+    suggestions: list[SuggestionItem]

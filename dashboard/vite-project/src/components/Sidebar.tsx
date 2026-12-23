@@ -1,6 +1,5 @@
 import { NavLink } from 'react-router-dom'
 import {
-  Activity,
   LayoutDashboard,
   ListTree,
   BarChart3,
@@ -10,6 +9,7 @@ import {
   LogOut,
 } from 'lucide-react'
 import { type AuthUser, useHealth } from '../hooks/useApi'
+import { BrandLogo } from './BrandLogo'
 
 interface SidebarProps {
   mobileOpen: boolean
@@ -42,25 +42,7 @@ export const Sidebar = ({ mobileOpen, onClose, user, onLogout }: SidebarProps) =
         className="h-16 px-5 flex items-center justify-between border-b flex-shrink-0"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <div className="flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center relative"
-            style={{
-              background: 'linear-gradient(135deg, #06b6d4 0%, #6366f1 100%)',
-              boxShadow: '0 6px 18px -6px rgba(34, 211, 238, 0.55)',
-            }}
-          >
-            <Activity className="w-5 h-5 text-white" />
-          </div>
-          <div className="leading-tight">
-            <div className="text-base font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              AgentPulse
-            </div>
-            <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-              Observability Console
-            </div>
-          </div>
-        </div>
+        <BrandLogo subtitle="Observability Console" size="md" />
         <button
           type="button"
           onClick={onClose}
@@ -113,7 +95,7 @@ export const Sidebar = ({ mobileOpen, onClose, user, onLogout }: SidebarProps) =
           style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center flex-shrink-0">
               {initials}
             </div>
             <div className="min-w-0">

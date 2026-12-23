@@ -12,9 +12,11 @@ import {
 } from '../hooks/useApi'
 import { BackendStatusBadge } from '../components/BackendStatusBadge'
 
-const SDK_SNIPPET = `from agentpulse import Tracer
+const SDK_SNIPPET = `import os
+from agentpulse import Tracer
 
-with Tracer(agent_name="ResearchAgent") as tracer:
+# Copy your personal key from Account & Client API Key above
+with Tracer(agent_name="ResearchAgent", api_key=os.environ["AGENTPULSE_API_KEY"]) as tracer:
     with tracer.step("plan", step_type="reasoning") as step:
         step.complete(output_data={"plan": "Gather AI observability metrics"})
     with tracer.tool_call("web_search") as tool:
@@ -22,6 +24,7 @@ with Tracer(agent_name="ResearchAgent") as tracer:
 
 const CURL_SNIPPET = `curl -X POST http://127.0.0.1:8000/api/v1/traces \\
   -H "Content-Type: application/json" \\
+  -H "X-API-Key: YOUR_AP_API_KEY" \\
   -d '{"agent_name":"ResearchAgent","status":"completed","duration_ms":340}'`
 
 interface SettingsPageProps {
@@ -86,8 +89,8 @@ export const SettingsPage = ({ user, onUserUpdated }: SettingsPageProps) => {
         <div className="ap-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-500/15">
-                <KeyRound className="w-5 h-5 text-indigo-400" />
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/15">
+                <KeyRound className="w-5 h-5 text-emerald-400" />
               </div>
               <div>
                 <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
@@ -230,7 +233,7 @@ export const SettingsPage = ({ user, onUserUpdated }: SettingsPageProps) => {
       {/* SDK Quickstart */}
       <div className="ap-card p-6 space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(129,140,248,0.14)' }}>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(34,197,94,0.14)' }}>
             <Terminal className="w-5 h-5" style={{ color: 'var(--accent-secondary)' }} />
           </div>
           <div>

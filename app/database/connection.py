@@ -57,7 +57,7 @@ def init_db() -> None:
         with engine.begin() as conn:
             cols = {row[1] for row in conn.execute(text("PRAGMA table_info(agent_executions)"))}
             if "user_id" not in cols:
-                conn.execute(text("ALTER TABLE agent_executions ADD COLUMN user_id VARCHAR(36)"))
+                conn.execute(text("ALTER TABLE agent_executions ADD COLUMN user_id INTEGER"))
                 conn.execute(
                     text("CREATE INDEX IF NOT EXISTS ix_agent_executions_user_id ON agent_executions (user_id)")
                 )

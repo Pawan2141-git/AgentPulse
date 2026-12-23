@@ -15,6 +15,7 @@ import {
   User as UserIcon,
   UserPlus,
 } from 'lucide-react'
+import { BrandLogo } from '../components/BrandLogo'
 import {
   type AuthUser,
   ApiError,
@@ -183,34 +184,13 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
 
   return (
     <div
-      className="min-h-screen flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden"
+      className="min-h-[100svh] flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden"
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
     >
-      {/* Subtle ambient background accents */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl opacity-20"
-          style={{ background: 'radial-gradient(circle, #6366f1 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full blur-3xl opacity-15"
-          style={{ background: 'radial-gradient(circle, #06b6d4 0%, transparent 70%)' }}
-        />
-      </div>
 
       {/* Top bar */}
       <header className="relative z-10 max-w-5xl w-full mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-            <Activity className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <p className="font-bold text-base tracking-tight leading-none">AgentPulse</p>
-            <p className="text-[11px] font-medium mt-1" style={{ color: 'var(--text-muted)' }}>
-              Multi-Agent Telemetry & Tracing
-            </p>
-          </div>
-        </div>
+        <BrandLogo subtitle="Multi-Agent Telemetry & Tracing" size="lg" />
 
         <button
           type="button"
@@ -221,7 +201,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
           {theme === 'dark' ? (
             <Sun className="w-4 h-4 text-amber-400" />
           ) : (
-            <Moon className="w-4 h-4 text-indigo-500" />
+            <Moon className="w-4 h-4 text-emerald-600" />
           )}
         </button>
       </header>
@@ -230,16 +210,21 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
       <main className="relative z-10 max-w-5xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Value Prop */}
         <section className="lg:col-span-6 space-y-6 animate-fade-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <div
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border"
+            style={{
+              background: 'var(--bg-hover)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--accent)',
+            }}
+          >
             <Sparkles className="w-3.5 h-3.5" />
             Observability Workspace
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
             Trace, inspect, and ship{' '}
-            <span className="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-              reliable AI agents
-            </span>
+            <span style={{ color: 'var(--accent)' }}>reliable AI agents</span>
           </h1>
 
           <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
@@ -249,7 +234,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <div className="ap-card p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-indigo-400 mb-1">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
                 <ShieldCheck className="w-4 h-4" />
                 Personal Client API Key
               </div>
@@ -284,7 +269,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                   onClick={() => switchMode('login')}
                   className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     mode === 'login'
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-green-500 text-slate-950 shadow-sm'
                       : 'hover:opacity-80'
                   }`}
                   style={mode !== 'login' ? { color: 'var(--text-muted)' } : undefined}
@@ -296,7 +281,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                   onClick={() => switchMode('register')}
                   className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                     mode === 'register'
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-green-500 text-slate-950 shadow-sm'
                       : 'hover:opacity-80'
                   }`}
                   style={mode !== 'register' ? { color: 'var(--text-muted)' } : undefined}
@@ -310,7 +295,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Back to Sign In
@@ -355,11 +340,11 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
               </div>
             )}
             {mode === 'forgot' && forgotStep === 'reset' && devResetCode && (
-              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs">
-                <p className="font-semibold text-indigo-400">Local Dev Reset Code</p>
+              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+                <p className="font-semibold text-emerald-400">Local Dev Reset Code</p>
                 <p className="mt-1" style={{ color: 'var(--text-muted)' }}>
                   No SMTP server configured — use code:{' '}
-                  <span className="font-mono font-bold text-indigo-300 tracking-widest">
+                  <span className="font-mono font-bold text-emerald-300 tracking-widest">
                     {devResetCode}
                   </span>
                 </p>
@@ -382,7 +367,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       autoComplete="email"
-                      className="ap-input pl-9"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm"
                       required
                     />
                   </div>
@@ -394,7 +379,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                      className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -410,7 +395,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
                       autoComplete="current-password"
-                      className="ap-input pl-9 pr-10"
+                      className="ap-input w-full py-2.5 pl-10 pr-10 text-sm"
                       required
                     />
                     <button
@@ -450,7 +435,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Aarav Sharma"
                       autoComplete="name"
-                      className="ap-input pl-9"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm"
                       required
                     />
                   </div>
@@ -469,7 +454,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       autoComplete="email"
-                      className="ap-input pl-9"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm"
                       required
                     />
                   </div>
@@ -488,7 +473,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
                       autoComplete="new-password"
-                      className="ap-input pl-9 pr-10"
+                      className="ap-input w-full py-2.5 pl-10 pr-10 text-sm"
                       required
                     />
                     <button
@@ -515,7 +500,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
                       autoComplete="new-password"
-                      className="ap-input pl-9"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm"
                       required
                     />
                   </div>
@@ -547,7 +532,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       autoComplete="email"
-                      className="ap-input pl-9"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm"
                       required
                     />
                   </div>
@@ -580,7 +565,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       value={resetCode}
                       onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ''))}
                       placeholder="123456"
-                      className="ap-input pl-9 font-mono tracking-widest"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm font-mono tracking-widest"
                       required
                     />
                   </div>
@@ -599,7 +584,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
                       autoComplete="new-password"
-                      className="ap-input pl-9 pr-10"
+                      className="ap-input w-full py-2.5 pl-10 pr-10 text-sm"
                       required
                     />
                     <button
@@ -626,7 +611,7 @@ export const AuthPage = ({ theme, onToggleTheme, onAuthSuccess }: AuthPageProps)
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter new password"
                       autoComplete="new-password"
-                      className="ap-input pl-9"
+                      className="ap-input w-full py-2.5 pr-3 pl-10 text-sm"
                       required
                     />
                   </div>
