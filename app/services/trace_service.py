@@ -367,18 +367,29 @@ async def run_agent_and_trace(
         )
     )
 
-    # Step 2 + Tool Call: Call OmniRoute / FreeLLMAPI local gateway
+    # Step 2 + Tool Call: Call configured Cloud LLM (if set), else OmniRoute / FreeLLMAPI
+    from app.core.config import get_settings
+
+    settings = get_settings()
     omni_key = os.environ.get("OMNIROUTE_API_KEY", "local")
     free_key = os.environ.get("FREELLMAPI_API_KEY", "local")
-    gateways = [
-        ("omniroute", "http://127.0.0.1:20128/v1/chat/completions", omni_key, payload.model),
-        (
-            "freellmapi",
-            "http://127.0.0.1:3001/v1/chat/completions",
-            free_key,
-            "qwen2.5:1.5b" if payload.model == "unlimited" else payload.model,
-        ),
-    ]
+    gateways: list[tuple[str, str, str, str]] = []
+    if settings.llm_api_url and settings.llm_api_key:
+        cloud_model = settings.llm_model if payload.model == "unlimited" else payload.model
+        gateways.append(
+            ("cloud_llm", settings.llm_api_url.strip(), settings.llm_api_key.strip(), cloud_model)
+        )
+    gateways.extend(
+        [
+            ("omniroute", "http://127.0.0.1:20128/v1/chat/completions", omni_key, payload.model),
+            (
+                "freellmapi",
+                "http://127.0.0.1:3001/v1/chat/completions",
+                free_key,
+                "qwen2.5:1.5b" if payload.model == "unlimited" else payload.model,
+            ),
+        ]
+    )
 
     reply_text = ""
     routed_model = payload.model

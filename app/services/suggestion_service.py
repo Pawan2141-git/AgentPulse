@@ -338,14 +338,24 @@ def _build_trace_rule_suggestions(trace: AgentExecution) -> tuple[int, list[dict
 
 
 async def _call_local_ai(prompt: str, max_tokens: int = 220) -> tuple[str | None, str]:
-    """Call OmniRoute -> FreeLLMAPI -> Ollama in order for reliable live AI suggestions."""
+    """Call configured Cloud LLM (if set), else OmniRoute -> FreeLLMAPI -> Ollama."""
+    from app.core.config import get_settings
+
+    settings = get_settings()
     omni_key = os.environ.get("OMNIROUTE_API_KEY", "local")
     free_key = os.environ.get("FREELLMAPI_API_KEY", "local")
-    gateways = [
-        ("omniroute", "http://127.0.0.1:20128/v1/chat/completions", omni_key, "unlimited"),
-        ("freellmapi", "http://127.0.0.1:3001/v1/chat/completions", free_key, "qwen2.5:1.5b"),
-        ("ollama", "http://127.0.0.1:11434/v1/chat/completions", "ollama", "qwen2.5:1.5b"),
-    ]
+    gateways: list[tuple[str, str, str, str]] = []
+    if settings.llm_api_url and settings.llm_api_key:
+        gateways.append(
+            ("cloud_llm", settings.llm_api_url.strip(), settings.llm_api_key.strip(), settings.llm_model)
+        )
+    gateways.extend(
+        [
+            ("omniroute", "http://127.0.0.1:20128/v1/chat/completions", omni_key, "unlimited"),
+            ("freellmapi", "http://127.0.0.1:3001/v1/chat/completions", free_key, "qwen2.5:1.5b"),
+            ("ollama", "http://127.0.0.1:11434/v1/chat/completions", "ollama", "qwen2.5:1.5b"),
+        ]
+    )
     async with httpx.AsyncClient(trust_env=False, timeout=25.0) as client:
         for gw_name, gw_url, gw_key, gw_model in gateways:
             try:

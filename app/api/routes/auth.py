@@ -19,6 +19,7 @@ from app.schemas.auth import (
     UserRegisterRequest,
     UserResponse,
 )
+from app.services.email_service import send_password_reset_email
 from app.services.auth_service import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
@@ -180,11 +181,13 @@ async def forgot_password(
     except InvalidCredentialsError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    # Only surface dev_reset_code in local development mode when no SMTP is configured
-    dev_code = code if (code and (settings.debug or settings.environment == "development")) else None
+    # Send real SMTP email when configured; only expose dev_reset_code in local dev mode
+    if code and settings.smtp_configured:
+        send_password_reset_email(payload.email, code)
+    dev_code = code if (code and settings.is_dev) else None
     return ForgotPasswordResponse(
         ok=True,
-        message="If that email is registered, a 6-digit reset code has been generated (valid for 15 minutes).",
+        message="If that email is registered, a 6-digit reset code has been sent (valid for 15 minutes).",
         dev_reset_code=dev_code,
     )
 

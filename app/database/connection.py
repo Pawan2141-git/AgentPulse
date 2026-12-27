@@ -9,11 +9,13 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import get_settings
 
 settings = get_settings()
+db_url = settings.normalized_database_url
+is_sqlite = db_url.startswith("sqlite")
 
-# Create engine with connection pooling for SQLite
+# Create engine (check_same_thread applies only to SQLite)
 engine = create_engine(
-    settings.database_url,
-    connect_args={"check_same_thread": False},  # Required for SQLite
+    db_url,
+    connect_args={"check_same_thread": False} if is_sqlite else {},
     pool_pre_ping=True,
     echo=settings.debug,
 )
