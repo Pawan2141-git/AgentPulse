@@ -219,10 +219,11 @@ const notifyUnauthorized = (status: number): void => {
 }
 
 export const getApiBase = (): string => {
+  const envBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) || ''
   try {
-    return (localStorage.getItem(API_BASE_KEY) || '').trim().replace(/\/+$/, '')
+    return (localStorage.getItem(API_BASE_KEY) || envBase).trim().replace(/\/+$/, '')
   } catch {
-    return ''
+    return envBase.trim().replace(/\/+$/, '')
   }
 }
 
