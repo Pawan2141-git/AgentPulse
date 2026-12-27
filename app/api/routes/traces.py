@@ -20,6 +20,7 @@ from app.schemas.trace import (
 )
 from app.services.suggestion_service import (
     generate_trace_suggestions,
+    generate_workspace_ai_suggestions,
     generate_workspace_suggestions,
 )
 from app.services.trace_service import (
@@ -154,6 +155,25 @@ async def get_suggestions(
         user_id=current_user.id if current_user else None,
     )
     return WorkspaceSuggestionsResponse.model_validate(result)
+
+
+@router.post(
+    "/suggestions/ai",
+    response_model=TraceSuggestionsResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Generate live AI review suggestions across workspace traces",
+    description="Call local AI gateway (OmniRoute -> FreeLLMAPI -> Ollama) to review workspace health.",
+)
+async def get_workspace_ai_review(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User | None, Depends(get_optional_current_user)] = None,
+) -> TraceSuggestionsResponse:
+    """Return live AI review summary + rule-based suggestions for the current user."""
+    result = await generate_workspace_ai_suggestions(
+        db=db,
+        user_id=current_user.id if current_user else None,
+    )
+    return TraceSuggestionsResponse.model_validate(result)
 
 
 @router.get(

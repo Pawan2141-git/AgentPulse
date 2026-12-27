@@ -43,10 +43,10 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                     "category": "onboarding",
                     "title": "Run your first traced agent",
                     "description": (
-                        "Abhi aapke account me koi execution data nahi hai. "
-                        "Ek live run karte hi AgentPulse automatically speed, errors, aur optimization tips dikhayega."
+                        "There is no execution data in your account yet. "
+                        "Once you run an agent, AgentPulse will automatically analyze latency, errors, and optimization opportunities."
                     ),
-                    "action": "Upar 'Run Agent' button dabayein ya Settings se apni ap_... API key SDK me lagayein.",
+                    "action": "Click the 'Run Agent' button above or connect your SDK using your ap_... API key from Settings.",
                     "impact": "Instant diagnostics & health score",
                     "agent_name": None,
                     "metric_value": "0 traces",
@@ -86,7 +86,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "description": (
                     f"{len(failed_execs)} out of {total} runs ({failure_rate:.1f}%) failed.{err_hint}"
                 ),
-                "action": "Retries with exponential backoff, strict input validation, aur fallback model/tool add karein.",
+                "action": "Add retries with exponential backoff, strict input validation, and a fallback model or tool.",
                 "impact": f"Up to +{min(50, int(round(failure_rate * 0.9)))} health score",
                 "agent_name": worst_agent,
                 "metric_value": f"{failure_rate:.1f}% failed",
@@ -120,9 +120,9 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
     if error_patterns:
         pattern_name, pattern_count = max(error_patterns.items(), key=lambda kv: kv[1])
         action_map = {
-            "Timeout / 504": "Downstream timeout badhayein, caching add karein, ya circuit-breaker fallback use karein.",
-            "Rate Limit / 429": "Exponential backoff with jitter lagayein aur burst calls throttle karein.",
-            "Auth / API Key": "Settings me API key validity/rotation check karein aur startup health-check add karein.",
+            "Timeout / 504": "Increase downstream timeout limits, add caching, or use a circuit-breaker fallback.",
+            "Rate Limit / 429": "Add exponential backoff with jitter and throttle burst requests.",
+            "Auth / API Key": "Verify API key validity/rotation in Settings and add a startup health check.",
         }
         suggestions.append(
             {
@@ -148,7 +148,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "category": "tooling",
                 "title": f"Stabilize '{tool_name}' tool calls",
                 "description": f"Tool '{tool_name}' failed {fail_count} time(s) across your recent traces.",
-                "action": "Tool ke timeout, API key check, aur circuit-breaker fallback ko verify karein.",
+                "action": "Verify tool timeout settings, API credentials, and add a circuit-breaker fallback.",
                 "impact": "Fewer broken agent workflows",
                 "agent_name": None,
                 "metric_value": f"{fail_count} tool errors",
@@ -165,7 +165,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "category": "performance",
                 "title": f"Speed up bottleneck tool '{tool_name}'",
                 "description": f"'{tool_name}' averages {round(tool_avg)} ms per call — this is slowing down responses.",
-                "action": "Response caching lagayein, smaller payload bhejein, ya independent tool calls ko parallel run karein.",
+                "action": "Add response caching, reduce payload size, or run independent tool calls in parallel.",
                 "impact": f"Save ~{round(tool_avg * 0.4)} ms per run",
                 "agent_name": None,
                 "metric_value": f"{round(tool_avg)} ms avg",
@@ -182,7 +182,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "category": "performance",
                 "title": f"Optimize slow step '{step_name}'",
                 "description": f"Step '{step_name}' averages {round(step_avg)} ms across recent runs.",
-                "action": "Prompt context trim karein, intermediate output chhota rakhein, ya lighter model route karein.",
+                "action": "Trim prompt context, reduce intermediate output size, or route to a lighter model.",
                 "impact": f"Save ~{round(step_avg * 0.3)} ms per run",
                 "agent_name": None,
                 "metric_value": f"{round(step_avg)} ms avg",
@@ -198,7 +198,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "category": "performance",
                 "title": "Reduce average execution latency",
                 "description": f"Your agents average {round(avg_ms)} ms per execution (target < 2,500 ms for snappy UX).",
-                "action": "Simple queries ke liye lighter/faster model route karein aur streaming responses enable karein.",
+                "action": "Route simple queries to a lighter, faster model and enable streaming responses.",
                 "impact": "Faster client response times",
                 "agent_name": None,
                 "metric_value": f"{round(avg_ms)} ms avg",
@@ -215,7 +215,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "category": "performance",
                 "title": "Simplify multi-step chains",
                 "description": f"{len(heavy_traces)} trace(s) used 5+ execution steps, which adds latency and token cost.",
-                "action": "Similar reasoning steps ko ek structured prompt me combine karke extra LLM round-trips kam karein.",
+                "action": "Combine similar reasoning steps into a single structured prompt to reduce extra LLM round-trips.",
                 "impact": "Lower token cost & latency",
                 "agent_name": heavy_traces[0].agent_name,
                 "metric_value": f"{len(heavy_traces)} heavy traces",
@@ -233,7 +233,7 @@ def generate_workspace_suggestions(db: Session, user_id: int | None = None) -> d
                 "description": (
                     f"{total} trace(s) analyzed with 100% completion rate and {round(avg_ms)} ms average latency."
                 ),
-                "action": "Ab edge-case prompts (empty input, bad API response) test karke resilience aur strong banayein.",
+                "action": "Test edge-case prompts (empty input, malformed API responses) to harden resilience further.",
                 "impact": "Production-ready confidence",
                 "agent_name": None,
                 "metric_value": f"{round(avg_ms)} ms avg",
@@ -261,7 +261,7 @@ def _build_trace_rule_suggestions(trace: AgentExecution) -> tuple[int, list[dict
                 "category": "reliability",
                 "title": "Execution failed — add guardrails & retry",
                 "description": err_msg[:220],
-                "action": "Failing step par try/except fallback, input validation, aur 1–2 controlled retries lagayein.",
+                "action": "Wrap the failing step with try/except fallback handling, input validation, and 1–2 controlled retries.",
                 "impact": "Prevents user-facing failures",
                 "agent_name": trace.agent_name,
                 "metric_value": "failed",
@@ -279,7 +279,7 @@ def _build_trace_rule_suggestions(trace: AgentExecution) -> tuple[int, list[dict
                     "category": "tooling",
                     "title": f"Tool '{tc.tool_name}' returned an error",
                     "description": (tc.error_message or "Tool execution failed.")[:200],
-                    "action": "Tool input schema verify karein aur unreachable tool ke liye graceful fallback text dein.",
+                    "action": "Validate the tool input schema and return a graceful fallback message when the tool is unreachable.",
                     "impact": "Higher task completion rate",
                     "agent_name": trace.agent_name,
                     "metric_value": tc.status,
@@ -310,7 +310,7 @@ def _build_trace_rule_suggestions(trace: AgentExecution) -> tuple[int, list[dict
                 "category": "performance",
                 "title": "Total trace duration is above 3.5s",
                 "description": f"End-to-end execution took {round(trace.duration_ms)} ms.",
-                "action": "Long prompts trim karein, max_tokens limit set karein, ya faster local/cloud model use karein.",
+                "action": "Trim long prompts, set a max_tokens limit, or switch to a faster model.",
                 "impact": "Snappier user experience",
                 "agent_name": trace.agent_name,
                 "metric_value": f"{round(trace.duration_ms)} ms",
@@ -327,7 +327,7 @@ def _build_trace_rule_suggestions(trace: AgentExecution) -> tuple[int, list[dict
                 "description": (
                     f"{len(trace.steps)} step(s) and {len(trace.tool_calls)} tool call(s) completed smoothly."
                 ),
-                "action": "Is trace ko regression baseline ke taur par use karein jab naya prompt/model test karein.",
+                "action": "Use this trace as a regression baseline when testing new prompts or models.",
                 "impact": "Stable production behavior",
                 "agent_name": trace.agent_name,
                 "metric_value": f"{round(trace.duration_ms or 0)} ms",
@@ -335,6 +335,76 @@ def _build_trace_rule_suggestions(trace: AgentExecution) -> tuple[int, list[dict
         )
 
     return _clamp_score(score), items
+
+
+async def _call_local_ai(prompt: str, max_tokens: int = 220) -> tuple[str | None, str]:
+    """Call OmniRoute -> FreeLLMAPI -> Ollama in order for reliable live AI suggestions."""
+    omni_key = os.environ.get("OMNIROUTE_API_KEY", "local")
+    free_key = os.environ.get("FREELLMAPI_API_KEY", "local")
+    gateways = [
+        ("omniroute", "http://127.0.0.1:20128/v1/chat/completions", omni_key, "unlimited"),
+        ("freellmapi", "http://127.0.0.1:3001/v1/chat/completions", free_key, "qwen2.5:1.5b"),
+        ("ollama", "http://127.0.0.1:11434/v1/chat/completions", "ollama", "qwen2.5:1.5b"),
+    ]
+    async with httpx.AsyncClient(trust_env=False, timeout=25.0) as client:
+        for gw_name, gw_url, gw_key, gw_model in gateways:
+            try:
+                res = await client.post(
+                    gw_url,
+                    headers={"Authorization": f"Bearer {gw_key}"},
+                    json={
+                        "model": gw_model,
+                        "messages": [
+                            {
+                                "role": "system",
+                                "content": (
+                                    "You are AgentPulse AI Advisor. Respond strictly in clear, professional English. "
+                                    "Give 2-4 crisp, actionable bullet points with concrete fixes."
+                                ),
+                            },
+                            {"role": "user", "content": prompt},
+                        ],
+                        "max_tokens": max_tokens,
+                    },
+                )
+                if res.status_code == 200:
+                    data = res.json()
+                    text = (
+                        data.get("choices", [{}])[0].get("message", {}).get("content") or ""
+                    ).strip()
+                    if text:
+                        routed = data.get("model") or gw_model
+                        return text, f"{gw_name}:{routed}"
+            except Exception:
+                continue
+    return None, "rules"
+
+
+async def generate_workspace_ai_suggestions(
+    db: Session,
+    user_id: int | None = None,
+) -> dict[str, Any]:
+    """Generate workspace-wide rule suggestions PLUS a live AI executive review."""
+    base = generate_workspace_suggestions(db=db, user_id=user_id)
+    bullet_context = "\n".join(
+        f"- [{s['severity'].upper()}] {s['title']}: {s['description']} ({s.get('metric_value') or ''})"
+        for s in base["suggestions"][:6]
+    )
+    prompt = (
+        f"Analyze this AgentPulse observability summary for a client.\n"
+        f"Health Score: {base['health_score']}/100\n"
+        f"Total Traces Analyzed: {base['total_analyzed']}\n"
+        f"Findings:\n{bullet_context}\n\n"
+        f"Give prioritized, practical next steps to improve reliability and speed."
+    )
+    ai_summary, source = await _call_local_ai(prompt, max_tokens=220)
+    return {
+        "trace_id": "workspace",
+        "health_score": base["health_score"],
+        "ai_summary": ai_summary,
+        "source": source,
+        "suggestions": base["suggestions"],
+    }
 
 
 async def generate_trace_suggestions(
@@ -347,7 +417,6 @@ async def generate_trace_suggestions(
     ai_source = "rules"
 
     if use_ai:
-        omni_key = os.environ.get("OMNIROUTE_API_KEY", "local")
         step_summary = ", ".join(
             f"{s.step_name}({s.status}, {round(s.duration_ms or 0)}ms)" for s in trace.steps[:8]
         ) or "none"
@@ -355,8 +424,8 @@ async def generate_trace_suggestions(
             f"{t.tool_name}({t.status}, {round(t.duration_ms or 0)}ms)" for t in trace.tool_calls[:8]
         ) or "none"
         prompt = (
-            f"You are an AI agent observability advisor. Give 2-3 concise, practical client suggestions "
-            f"in simple Hinglish/English to improve this agent trace.\n"
+            f"Give 2-3 concise, practical recommendations in clear English "
+            f"to improve this agent trace.\n"
             f"Agent: {trace.agent_name}\n"
             f"Status: {trace.status}\n"
             f"Duration: {round(trace.duration_ms or 0)} ms\n"
@@ -364,29 +433,7 @@ async def generate_trace_suggestions(
             f"Steps: {step_summary}\n"
             f"Tool calls: {tool_summary}\n"
         )
-        try:
-            async with httpx.AsyncClient(trust_env=False, timeout=20.0) as client:
-                res = await client.post(
-                    "http://127.0.0.1:20128/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {omni_key}"},
-                    json={
-                        "model": "unlimited",
-                        "messages": [
-                            {"role": "system", "content": "Give concise, actionable bullet points."},
-                            {"role": "user", "content": prompt},
-                        ],
-                        "max_tokens": 180,
-                    },
-                )
-                if res.status_code == 200:
-                    data = res.json()
-                    ai_summary = (
-                        data.get("choices", [{}])[0].get("message", {}).get("content") or ""
-                    ).strip() or None
-                    if ai_summary:
-                        ai_source = data.get("model") or "omniroute"
-        except Exception:
-            ai_summary = None
+        ai_summary, ai_source = await _call_local_ai(prompt, max_tokens=200)
 
     return {
         "trace_id": trace.trace_id,

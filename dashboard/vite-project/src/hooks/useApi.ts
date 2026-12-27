@@ -513,6 +513,18 @@ export const useSuggestions = () => {
   }
 }
 
+export const fetchWorkspaceAiSuggestions = async (): Promise<TraceSuggestions> => {
+  const res = await fetch(apiUrl('/api/v1/traces/suggestions/ai'), {
+    method: 'POST',
+    headers: authHeaders(true),
+  })
+  if (!res.ok) {
+    notifyUnauthorized(res.status)
+    throw new ApiError(await parseErrorDetail(res, 'Failed to run AI review'), res.status)
+  }
+  return (await res.json()) as TraceSuggestions
+}
+
 export const fetchTraceSuggestions = async (
   traceId: string,
   useAi = true

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Activity,
@@ -8,8 +9,17 @@ import {
   Wrench,
   ArrowRight,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react'
-import { useTraces, useTraceStats, useSuggestions, formatDuration, formatRelativeTime } from '../hooks/useApi'
+import {
+  useTraces,
+  useTraceStats,
+  useSuggestions,
+  fetchWorkspaceAiSuggestions,
+  type TraceSuggestions,
+  formatDuration,
+  formatRelativeTime,
+} from '../hooks/useApi'
 import { StatusPill } from '../components/StatusPill'
 import { VolumeBarChart, StatusDonutChart, LatencyAreaChart } from '../components/Charts'
 import { ClientSuggestionsCard } from '../components/ClientSuggestionsCard'
@@ -18,6 +28,22 @@ export const OverviewPage = () => {
   const { stats, isLoading: statsLoading, error: statsError, mutate: mutateStats } = useTraceStats()
   const { traces, isLoading: tracesLoading, error: tracesError, mutate: mutateTraces } = useTraces(1, 8)
   const { suggestionsData } = useSuggestions()
+  const [aiReview, setAiReview] = useState<TraceSuggestions | null>(null)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+
+  const handleRunAiReview = async () => {
+    setAiLoading(true)
+    setAiError(null)
+    try {
+      const res = await fetchWorkspaceAiSuggestions()
+      setAiReview(res)
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Unable to reach local AI gateway')
+    } finally {
+      setAiLoading(false)
+    }
+  }
 
   const isLoading = (statsLoading && !stats) || (tracesLoading && traces.length === 0)
   const error = statsError || tracesError
@@ -310,11 +336,38 @@ export const OverviewPage = () => {
 
       {/* Client Suggestions & Health Insights */}
       {suggestionsData && (
-        <ClientSuggestionsCard
-          healthScore={suggestionsData.health_score}
-          totalAnalyzed={suggestionsData.total_analyzed}
-          suggestions={suggestionsData.suggestions}
-        />
+        <div className="space-y-3">
+          {aiError && (
+            <div
+              className="rounded-xl p-3 text-xs border"
+              style={{
+                background: 'rgba(239,68,68,0.1)',
+                borderColor: 'rgba(239,68,68,0.3)',
+                color: 'var(--danger)',
+              }}
+            >
+              {aiError}
+            </div>
+          )}
+          <ClientSuggestionsCard
+            healthScore={aiReview?.health_score ?? suggestionsData.health_score}
+            totalAnalyzed={suggestionsData.total_analyzed}
+            suggestions={aiReview?.suggestions ?? suggestionsData.suggestions}
+            aiSummary={aiReview?.ai_summary}
+            aiSource={aiReview?.source}
+            headerAction={
+              <button
+                type="button"
+                onClick={() => void handleRunAiReview()}
+                disabled={aiLoading}
+                className="ap-btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
+                {aiLoading ? 'Analyzing…' : aiReview?.ai_summary ? 'Refresh AI Review' : 'Run AI Review'}
+              </button>
+            }
+          />
+        </div>
       )}
     </div>
   )
