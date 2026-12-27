@@ -46,10 +46,12 @@ class Settings(BaseSettings):
 
     @property
     def normalized_database_url(self) -> str:
-        """Normalize legacy postgres:// URLs for SQLAlchemy 2.0 compatibility."""
+        """Normalize Postgres URLs to use psycopg2 driver under SQLAlchemy 2.x."""
         url = self.database_url.strip()
         if url.startswith("postgres://"):
-            return "postgresql://" + url[len("postgres://") :]
+            return "postgresql+psycopg2://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + url[len("postgresql://") :]
         return url
 
     @property
